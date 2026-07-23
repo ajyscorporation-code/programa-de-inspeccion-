@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspección de Herramientas Manuales</title>
+<style>
+  :root{
+    --verde-900:#0f3d2e;
+    --verde-700:#1a6b4a;
+    --verde-600:#22815a;
+    --verde-500:#2c9e6f;
+    --verde-100:#e6f4ee;
+    --verde-50:#f3faf7;
+    --gris-900:#20262a;
+    --gris-700:#4b5760;
+    --gris-500:#7c8790;
+    --gris-300:#c9d1d5;
+    --gris-100:#eef1f2;
+    --blanco:#ffffff;
+    --rojo:#b23b3b;
+    --rojo-bg:#fbeaea;
+    --ambar:#8a7a1e;
+    --ambar-bg:#faf6df;
+    --sombra: 0 1px 2px rgba(15,61,46,.06), 0 4px 14px rgba(15,61,46,.06);
+    --radio: 10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(180deg, var(--verde-50) 0%, var(--gris-100) 340px);
+    color:var(--gris-900);
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  header.app-header{
+    background: linear-gradient(120deg, var(--verde-900), var(--verde-700));
+    color:var(--blanco);
+    padding:28px 24px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.app-header::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px;height:220px;border-radius:50%;
+    background:rgba(255,255,255,.06);
+  }
+  header.app-header::before{
+    content:"";
+    position:absolute; left:30%; bottom:-90px;
+    width:260px;height:260px;border-radius:50%;
+    background:rgba(255,255,255,.05);
+  }
+  .header-inner{max-width:980px;margin:0 auto;position:relative;z-index:2;}
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:.14em; font-size:12px;
+    font-weight:600; color:var(--verde-100); opacity:.85; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#8fe6bb;display:inline-block;}
+  h1{margin:10px 0 6px; font-size:30px; font-weight:700; letter-spacing:-.01em;}
+  .subtitle{margin:0; color:var(--verde-100); font-size:14.5px; max-width:640px; opacity:.92;}
+
+  .container{
+    max-width:980px; margin:-38px auto 0; padding:0 20px;
+    position:relative; z-index:5;
+  }
+  .card{
+    background:var(--blanco);
+    border:1px solid var(--gris-300);
+    border-radius:var(--radio);
+    box-shadow:var(--sombra);
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:17px;
+    color:var(--verde-900);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .num{
+    background:var(--verde-100); color:var(--verde-700);
+    width:26px; height:26px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+  }
+  .card .desc{margin:2px 0 18px 36px; color:var(--gris-500); font-size:13px;}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; color:var(--gris-700);
+    margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em;
+  }
+  .field input[type=text], .field input[type=date], .field select, .field textarea{
+    width:100%; border:1px solid var(--gris-300); border-radius:8px;
+    padding:10px 12px; font-size:14px; font-family:inherit; color:var(--gris-900);
+    background:var(--blanco);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field textarea{resize:vertical; min-height:70px;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--verde-500); box-shadow:0 0 0 3px rgba(44,158,111,.15);
+  }
+
+  /* Foto upload */
+  .photo-drop{
+    border:2px dashed var(--gris-300); border-radius:12px; background:var(--verde-50);
+    padding:26px 18px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+  }
+  .photo-drop:hover{border-color:var(--verde-500); background:var(--verde-100);}
+  .photo-drop .icon{font-size:26px; margin-bottom:6px;}
+  .photo-drop .txt{font-size:13.5px; color:var(--gris-700); font-weight:600;}
+  .photo-drop .sub{font-size:12px; color:var(--gris-500); margin-top:3px;}
+  input[type=file]{display:none;}
+  .photo-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(110px,1fr));
+    gap:12px; margin-top:16px;
+  }
+  .photo-thumb{position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--gris-300); aspect-ratio:1/1;}
+  .photo-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-thumb .rm{
+    position:absolute; top:5px; right:5px; background:rgba(20,30,26,.65); color:#fff;
+    border:none; width:22px; height:22px; border-radius:50%; cursor:pointer; font-size:13px; line-height:1;
+  }
+  .photo-thumb .cap{
+    position:absolute; bottom:0; left:0; right:0; background:rgba(15,61,46,.75); color:#fff;
+    font-size:10px; padding:3px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* Checklist */
+  .categoria{margin-bottom:22px;}
+  .categoria:last-child{margin-bottom:4px;}
+  .categoria-title{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--verde-100); border-left:4px solid var(--verde-600);
+    padding:9px 14px; border-radius:8px; margin-bottom:10px;
+  }
+  .categoria-title h3{margin:0; font-size:14.5px; color:var(--verde-900);}
+  .categoria-progress{font-size:11.5px; color:var(--verde-700); font-weight:700; background:var(--blanco); padding:2px 9px; border-radius:20px; border:1px solid var(--verde-500);}
+
+  .item-row{
+    border:1px solid var(--gris-300); border-radius:10px; padding:14px 16px; margin-bottom:10px;
+    background:var(--blanco);
+    transition:border-color .15s, background .15s;
+  }
+  .item-row.set-cumple{border-color:var(--verde-500); background:var(--verde-50);}
+  .item-row.set-nocumple{border-color:var(--rojo); background:var(--rojo-bg);}
+  .item-row.set-na{border-color:var(--gris-500); background:var(--gris-100);}
+
+  .item-text{font-size:14px; color:var(--gris-900); margin-bottom:12px; line-height:1.45;}
+  .estado-btns{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn-estado{
+    border:1px solid var(--gris-300); background:var(--blanco); border-radius:8px;
+    padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; color:var(--gris-700);
+    transition:all .12s; display:flex; align-items:center; gap:6px;
+  }
+  .btn-estado:hover{border-color:var(--gris-500);}
+  .btn-estado.cumple.active{background:var(--verde-600); border-color:var(--verde-600); color:#fff;}
+  .btn-estado.nocumple.active{background:var(--rojo); border-color:var(--rojo); color:#fff;}
+  .btn-estado.na.active{background:var(--gris-700); border-color:var(--gris-700); color:#fff;}
+
+  .item-nota{
+    margin-top:10px; display:none;
+  }
+  .item-nota.show{display:block;}
+  .item-nota textarea{
+    width:100%; border:1px solid var(--gris-300); border-radius:7px; padding:8px 10px;
+    font-size:13px; font-family:inherit; min-height:50px;
+  }
+
+  /* Observaciones con voz */
+  .voice-box{
+    border:1px solid var(--gris-300); border-radius:10px; padding:16px; background:var(--verde-50);
+  }
+  .voice-controls{display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+  .mic-btn{
+    display:flex; align-items:center; gap:8px;
+    background:var(--verde-600); color:#fff; border:none; border-radius:24px;
+    padding:10px 20px; font-size:13.5px; font-weight:700; cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .mic-btn:hover{background:var(--verde-700);}
+  .mic-btn.recording{background:var(--rojo); animation:pulse 1.4s infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(178,59,59,.45);}
+    70%{box-shadow:0 0 0 12px rgba(178,59,59,0);}
+    100%{box-shadow:0 0 0 0 rgba(178,59,59,0);}
+  }
+  .mic-status{font-size:12.5px; color:var(--gris-700);}
+  .mic-unsupported{font-size:12px; color:var(--ambar); background:var(--ambar-bg); padding:8px 12px; border-radius:7px; margin-bottom:10px;}
+
+  /* Resumen / footer bar */
+  .resumen-bar{
+    position:sticky; bottom:0; left:0; right:0;
+    background:var(--blanco); border-top:1px solid var(--gris-300);
+    padding:14px 20px; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; box-shadow:0 -4px 16px rgba(15,61,46,.08); flex-wrap:wrap; z-index:20;
+  }
+  .resumen-stats{display:flex; gap:18px; flex-wrap:wrap;}
+  .stat{font-size:12.5px; color:var(--gris-700); display:flex; align-items:center; gap:6px;}
+  .stat .sw{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  .sw.cumple{background:var(--verde-600);} .sw.nocumple{background:var(--rojo);} .sw.na{background:var(--gris-500);} .sw.pend{background:var(--gris-300);}
+  .stat b{color:var(--gris-900);}
+
+  .btn-generar{
+    background:var(--verde-900); color:#fff; border:none; border-radius:9px;
+    padding:13px 26px; font-size:14.5px; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; gap:9px; transition:background .15s;
+    box-shadow:0 2px 8px rgba(15,61,46,.25);
+  }
+  .btn-generar:hover{background:var(--verde-700);}
+
+  .footer-note{max-width:980px; margin:20px auto 0; padding:0 20px; font-size:11.5px; color:var(--gris-500); text-align:center;}
+
+  @media (max-width:640px){
+    .grid-2{grid-template-columns:1fr;}
+    header.app-header{padding:22px 16px 50px;}
+    h1{font-size:24px;}
+    .resumen-bar{flex-direction:column; align-items:stretch;}
+    .btn-generar{justify-content:center;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="eyebrow"><span class="dot"></span>AJYS CORP · SEGURIDAD Y SALUD OCUPACIONAL</div>
+    <h1>Inspección de Herramientas Manuales</h1>
+    <p class="subtitle">Verificación de estándares de seguridad para herramientas manuales y eléctricas portátiles. Registra evidencia fotográfica, evalúa cada estándar y genera el informe en Word al finalizar.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- DATOS GENERALES -->
+  <div class="card">
+    <h2><span class="num">1</span>Datos generales</h2>
+    <p class="desc">Información de la inspección</p>
+    <div class="grid-2">
+      <div class="field">
+        <label>Empresa / Contrata</label>
+        <input type="text" id="f-empresa" placeholder="Ej. AJYS CORP S.A.C.">
+      </div>
+      <div class="field">
+        <label>Área / Proyecto</label>
+        <input type="text" id="f-area" placeholder="Ej. Taller mecánico - Planta 2">
+      </div>
+      <div class="field">
+        <label>Inspector responsable</label>
+        <input type="text" id="f-inspector" placeholder="Nombre y apellido">
+      </div>
+      <div class="field">
+        <label>Cargo</label>
+        <input type="text" id="f-cargo" placeholder="Ej. Supervisor SST">
+      </div>
+      <div class="field">
+        <label>Fecha de inspección</label>
+        <input type="date" id="f-fecha">
+      </div>
+      <div class="field">
+        <label>N° de trabajadores del área</label>
+        <input type="text" id="f-trabajadores" placeholder="Opcional">
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTOS -->
+  <div class="card">
+    <h2><span class="num">2</span>Evidencia fotográfica</h2>
+    <p class="desc">Adjunta fotos de las herramientas inspeccionadas</p>
+    <label class="photo-drop" for="f-fotos">
+      <div class="icon">📷</div>
+      <div class="txt">Toca para adjuntar fotos</div>
+      <div class="sub">Puedes tomar la foto directamente o subir desde galería · JPG, PNG</div>
+    </label>
+    <input type="file" id="f-fotos" accept="image/*" multiple capture="environment">
+    <div class="photo-grid" id="photo-grid"></div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="card">
+    <h2><span class="num">3</span>Estándares de seguridad</h2>
+    <p class="desc">Marca el cumplimiento de cada estándar por tipo de herramienta</p>
+    <div id="checklist-container"></div>
+  </div>
+
+  <!-- OBSERVACIONES CON VOZ -->
+  <div class="card">
+    <h2><span class="num">4</span>Observaciones y ocurrencias</h2>
+    <p class="desc">Dicta o escribe hallazgos adicionales durante la inspección</p>
+    <div class="voice-box">
+      <div id="mic-unsupported-msg" class="mic-unsupported" style="display:none;">
+        El reconocimiento de voz no está disponible en este navegador. Puedes escribir las observaciones manualmente.
+      </div>
+      <div class="voice-controls">
+        <button type="button" class="mic-btn" id="btn-mic">🎤 Iniciar dictado</button>
+        <span class="mic-status" id="mic-status">Presiona para dictar tus observaciones</span>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <textarea id="f-observaciones" style="min-height:120px;" placeholder="Las observaciones dictadas o escritas aparecerán aquí..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-note">AJYS CORP · Herramienta interna de inspección · Los datos se procesan localmente en tu navegador, no se almacenan en servidores externos.</div>
+
+<div class="resumen-bar">
+  <div class="resumen-stats">
+    <span class="stat"><span class="sw cumple"></span>Cumple: <b id="cnt-cumple">0</b></span>
+    <span class="stat"><span class="sw nocumple"></span>No cumple: <b id="cnt-nocumple">0</b></span>
+    <span class="stat"><span class="sw na"></span>No aplica: <b id="cnt-na">0</b></span>
+    <span class="stat"><span class="sw pend"></span>Pendiente: <b id="cnt-pend">0</b></span>
+  </div>
+  <button class="btn-generar" id="btn-generar">⬇ Generar informe en Word</button>
+</div>
+
+<script>
+/* ===================== DATOS DEL CHECKLIST ===================== */
+const CHECKLIST = [
+  { categoria:"Llaves de expansión", items:[
+    "El sinfín está en buen estado, libre de desgastes o hilos quebrados, y se desliza sin forzarlo.",
+    "Boca libre de deformaciones o grietas, ajusta sin torcerse.",
+    "La cremallera y el sinfín ajustan sin juego que permita que se suelten.",
+    "Está original, no presenta signos de reparación."
+  ]},
+  { categoria:"Llaves mixtas", items:[
+    "Las estrías de las llaves están a escuadra.",
+    "Las bocas de las llaves fijas están originales, sin desbastarlas.",
+    "Las llaves conservan su forma original, no están torcidas o dobladas.",
+    "Las bocas de las llaves están libres de deformaciones o grietas y están paralelas sus caras interiores.",
+    "Hay llaves suficientes en tamaños y dimensiones de tal forma que no es necesario acuñarlas o utilizar extensiones de tubos."
+  ]},
+  { categoria:"Martillos", items:[
+    "El mango de los martillos está acuñado con seguridad y encaja en la cabeza.",
+    "Los mangos de los martillos están libres de asperezas y astillas.",
+    "Las cabezas de los martillos están libres de rebabas."
+  ]},
+  { categoria:"Taladros", items:[
+    "Las brocas son de tamaño adecuado al taladro y adecuadas al tipo de trabajo que se realiza.",
+    "Las brocas están afiladas y guardadas en estuches que las protegen.",
+    "La carcasa metálica está aislada.",
+    "La línea eléctrica está sin empalmes, con aislamiento completo, y el enchufe está en buen estado de servicio.",
+    "El mango está protegido de la transmisión de vibración."
+  ]},
+  { categoria:"Pinzas", items:[
+    "Las quijadas están sin desgastes o melladuras, y los mangos en buen estado, sin deformaciones.",
+    "El tornillo o pasador está en buen estado, no hay juego de las quijadas."
+  ]},
+  { categoria:"Alicate", items:[
+    "Las quijadas están sin desgastes o melladuras, y los mangos en buen estado, sin deformaciones.",
+    "El tornillo o pasador está en buen estado, no hay juego de las quijadas.",
+    "La parte cortante está afilada y no está mellada."
+  ]},
+  { categoria:"Pinza de presión", items:[
+    "El sinfín está en buen estado, libre de desgastes o hilos quebrados, y se desliza sin forzarlo.",
+    "El dispositivo de fijación ajusta correctamente, no se suelta.",
+    "Boca libre de deformaciones o grietas, ajusta sin torcerse."
+  ]},
+  { categoria:"Destornilladores", items:[
+    "Los mangos están libres de roturas, sueltos o partidos.",
+    "La hoja y el vástago están alineados, sin torceduras.",
+    "Las palas están a escuadra, las estrías afiladas y limpias.",
+    "Los mangos están aislados."
+  ]},
+  { categoria:"Ratches", items:[
+    "El mecanismo de reversión funciona adecuadamente, sin retenciones.",
+    "Los dados son en cantidad y dimensiones suficientes para los trabajos ejecutados.",
+    "Las estrías de los dados están a escuadra."
+  ]},
+  { categoria:"En general", items:[
+    "Todas las herramientas están libres de aceites y materiales deslizantes.",
+    "Las herramientas se trasladan en cajas adecuadas, diseñadas para tal fin.",
+    "Las herramientas se guardan en tal forma que no se deterioran unas con otras.",
+    "Hay un sistema de reposición de herramientas y los trabajadores lo conocen.",
+    "Las herramientas dañadas o deterioradas se cambian oportunamente, no se reparan."
+  ]}
+];
+
+const state = { photos: [], answers: {} };
+
+/* ===================== RENDER CHECKLIST ===================== */
+const checklistContainer = document.getElementById('checklist-container');
+
+CHECKLIST.forEach((cat, ci) => {
+  const catDiv = document.createElement('div');
+  catDiv.className = 'categoria';
+
+  const title = document.createElement('div');
+  title.className = 'categoria-title';
+  title.innerHTML = `<h3>${cat.categoria}</h3><span class="categoria-progress" id="progress-${ci}">0/${cat.items.length}</span>`;
+  catDiv.appendChild(title);
+
+  cat.items.forEach((texto, ii) => {
+    const id = `${ci}-${ii}`;
+    state.answers[id] = { categoria: cat.categoria, texto, estado: null, nota: '' };
+
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.id = `row-${id}`;
+    row.innerHTML = `
+      <div class="item-text">${texto}</div>
+      <div class="estado-btns">
+        <button type="button" class="btn-estado cumple" data-id="${id}" data-estado="cumple">✔ Cumple</button>
+        <button type="button" class="btn-estado nocumple" data-id="${id}" data-estado="nocumple">✖ No cumple</button>
+        <button type="button" class="btn-estado na" data-id="${id}" data-estado="na">— No aplica</button>
+      </div>
+      <div class="item-nota" id="nota-wrap-${id}">
+        <textarea placeholder="Detalle del hallazgo (obligatorio para 'No cumple')..." id="nota-${id}"></textarea>
+      </div>
+    `;
+    catDiv.appendChild(row);
+  });
+
+  checklistContainer.appendChild(catDiv);
+});
+
+checklistContainer.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-estado');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const estado = btn.dataset.estado;
+  const row = document.getElementById(`row-${id}`);
+  const allBtns = row.querySelectorAll('.btn-estado');
+
+  const current = state.answers[id].estado;
+  const newEstado = current === estado ? null : estado;
+  state.answers[id].estado = newEstado;
+
+  allBtns.forEach(b => b.classList.remove('active'));
+  row.classList.remove('set-cumple', 'set-nocumple', 'set-na');
+  if (newEstado) {
+    btn.classList.add('active');
+    row.classList.add(newEstado === 'cumple' ? 'set-cumple' : newEstado === 'nocumple' ? 'set-nocumple' : 'set-na');
+  }
+
+  const notaWrap = document.getElementById(`nota-wrap-${id}`);
+  notaWrap.classList.toggle('show', newEstado === 'nocumple');
+
+  updateProgress();
+  updateSummary();
+});
+
+checklistContainer.addEventListener('input', (e) => {
+  if (e.target.tagName === 'TEXTAREA' && e.target.id.startsWith('nota-')) {
+    const id = e.target.id.replace('nota-', '');
+    state.answers[id].nota = e.target.value;
+  }
+});
+
+function updateProgress(){
+  CHECKLIST.forEach((cat, ci) => {
+    let done = 0;
+    cat.items.forEach((_, ii) => {
+      if (state.answers[`${ci}-${ii}`].estado) done++;
+    });
+    document.getElementById(`progress-${ci}`).textContent = `${done}/${cat.items.length}`;
+  });
+}
+
+function updateSummary(){
+  let c=0,nc=0,na=0,p=0;
+  Object.values(state.answers).forEach(a => {
+    if (a.estado === 'cumple') c++;
+    else if (a.estado === 'nocumple') nc++;
+    else if (a.estado === 'na') na++;
+    else p++;
+  });
+  document.getElementById('cnt-cumple').textContent = c;
+  document.getElementById('cnt-nocumple').textContent = nc;
+  document.getElementById('cnt-na').textContent = na;
+  document.getElementById('cnt-pend').textContent = p;
+}
+updateSummary();
+
+/* ===================== FOTOS ===================== */
+const photoInput = document.getElementById('f-fotos');
+const photoGrid = document.getElementById('photo-grid');
+
+photoInput.addEventListener('change', (e) => {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const photo = { name: file.name, dataUrl: ev.target.result, id: Date.now() + Math.random() };
+      state.photos.push(photo);
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  photoInput.value = '';
+});
+
+function renderPhotos(){
+  photoGrid.innerHTML = '';
+  state.photos.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `
+      <img src="${p.dataUrl}" alt="${p.name}">
+      <button class="rm" data-id="${p.id}" title="Quitar foto">✕</button>
+      <div class="cap">${p.name}</div>
+    `;
+    photoGrid.appendChild(div);
+  });
+}
+
+photoGrid.addEventListener('click', (e) => {
+  const rm = e.target.closest('.rm');
+  if (!rm) return;
+  const id = parseFloat(rm.dataset.id);
+  state.photos = state.photos.filter(p => p.id !== id);
+  renderPhotos();
+});
+
+/* ===================== DICTADO DE VOZ ===================== */
+const btnMic = document.getElementById('btn-mic');
+const micStatus = document.getElementById('mic-status');
+const obsField = document.getElementById('f-observaciones');
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (!SpeechRecognition) {
+  document.getElementById('mic-unsupported-msg').style.display = 'block';
+  btnMic.disabled = true;
+  btnMic.style.opacity = '0.5';
+  btnMic.style.cursor = 'not-allowed';
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'es-PE';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  let baseText = '';
+
+  recognition.onstart = () => {
+    isRecording = true;
+    baseText = obsField.value ? obsField.value + ' ' : '';
+    btnMic.classList.add('recording');
+    btnMic.textContent = '⏹ Detener dictado';
+    micStatus.textContent = 'Escuchando... habla con claridad';
+  };
+
+  recognition.onresult = (event) => {
+    let finalTranscript = '';
+    let interimTranscript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + ' ';
+      } else {
+        interimTranscript += transcript;
+      }
+    }
+    obsField.value = baseText + finalTranscript + interimTranscript;
+    if (finalTranscript) baseText += finalTranscript;
+  };
+
+  recognition.onerror = (event) => {
+    micStatus.textContent = 'Error de reconocimiento: ' + event.error;
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    btnMic.classList.remove('recording');
+    btnMic.textContent = '🎤 Iniciar dictado';
+    micStatus.textContent = 'Presiona para dictar tus observaciones';
+  };
+
+  btnMic.addEventListener('click', () => {
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      try { recognition.start(); } catch(err) { /* already started */ }
+    }
+  });
+}
+
+/* ===================== GENERAR INFORME WORD ===================== */
+document.getElementById('btn-generar').addEventListener('click', generarInformeWord);
+
+function escapeHtml(str){
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function generarInformeWord(){
+  const empresa = document.getElementById('f-empresa').value || '—';
+  const area = document.getElementById('f-area').value || '—';
+  const inspector = document.getElementById('f-inspector').value || '—';
+  const cargo = document.getElementById('f-cargo').value || '—';
+  const fecha = document.getElementById('f-fecha').value || '—';
+  const trabajadores = document.getElementById('f-trabajadores').value || '—';
+  const observaciones = document.getElementById('f-observaciones').value || 'Sin observaciones registradas.';
+
+  let cCumple=0, cNo=0, cNA=0, cPend=0;
+  Object.values(state.answers).forEach(a => {
+    if (a.estado==='cumple') cCumple++;
+    else if (a.estado==='nocumple') cNo++;
+    else if (a.estado==='na') cNA++;
+    else cPend++;
+  });
+  const totalEval = cCumple + cNo + cNA;
+  const pctCumple = totalEval ? Math.round((cCumple/totalEval)*100) : 0;
+
+  let checklistHtml = '';
+  CHECKLIST.forEach((cat, ci) => {
+    checklistHtml += `<tr><td colspan="3" style="background:#1a6b4a;color:#ffffff;font-weight:bold;padding:8px;font-size:12pt;">${escapeHtml(cat.categoria)}</td></tr>`;
+    cat.items.forEach((texto, ii) => {
+      const a = state.answers[`${ci}-${ii}`];
+      let estadoTxt = 'Pendiente';
+      let color = '#7c8790';
+      if (a.estado === 'cumple') { estadoTxt = 'CUMPLE'; color = '#1a6b4a'; }
+      else if (a.estado === 'nocumple') { estadoTxt = 'NO CUMPLE'; color = '#b23b3b'; }
+      else if (a.estado === 'na') { estadoTxt = 'NO APLICA'; color = '#4b5760'; }
+
+      checklistHtml += `<tr>
+        <td style="border:1px solid #c9d1d5;padding:8px;width:65%;font-size:10.5pt;">${escapeHtml(texto)}</td>
+        <td style="border:1px solid #c9d1d5;padding:8px;text-align:center;font-weight:bold;color:${color};width:15%;font-size:10.5pt;">${estadoTxt}</td>
+        <td style="border:1px solid #c9d1d5;padding:8px;font-size:10pt;width:20%;">${a.nota ? escapeHtml(a.nota) : '—'}</td>
+      </tr>`;
+    });
+  });
+
+  let fotosHtml = '';
+  if (state.photos.length > 0) {
+    fotosHtml += `<h2 style="color:#0f3d2e;font-size:14pt;border-bottom:2px solid #1a6b4a;padding-bottom:4px;">Evidencia fotográfica</h2>
+    <table style="width:100%;border-collapse:collapse;"><tr>`;
+    state.photos.forEach((p, i) => {
+      if (i > 0 && i % 2 === 0) fotosHtml += '</tr><tr>';
+      fotosHtml += `<td style="width:50%;padding:8px;text-align:center;vertical-align:top;">
+        <img src="${p.dataUrl}" style="max-width:280px;max-height:280px;border:1px solid #c9d1d5;border-radius:4px;" />
+        <div style="font-size:9pt;color:#4b5760;margin-top:4px;">${escapeHtml(p.name)}</div>
+      </td>`;
+    });
+    fotosHtml += `</tr></table>`;
+  }
+
+  const html = `
+  <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <meta charset="utf-8">
+    <!--[if gte mso 9]>
+    <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml>
+    <![endif]-->
+    <style>
+      body{font-family:Calibri, Arial, sans-serif; color:#20262a;}
+      h1{color:#0f3d2e;font-size:20pt;margin-bottom:2pt;}
+      .sub{color:#4b5760;font-size:10pt;margin-bottom:16pt;}
+      table.datos td{padding:5px 10px;font-size:10.5pt;border:1px solid #c9d1d5;}
+      table.resumen td{padding:8px;text-align:center;border:1px solid #c9d1d5;font-size:10.5pt;}
+      h2{color:#0f3d2e;font-size:14pt;border-bottom:2px solid #1a6b4a;padding-bottom:4px;}
+    </style>
+  </head>
+  <body>
+    <h1>Informe de Inspección de Herramientas Manuales</h1>
+    <p class="sub">AJYS CORP · Seguridad y Salud Ocupacional</p>
+
+    <h2>Datos generales</h2>
+    <table class="datos" style="width:100%;border-collapse:collapse;margin-bottom:16pt;">
+      <tr><td style="font-weight:bold;width:25%;">Empresa / Contrata</td><td style="width:25%;">${escapeHtml(empresa)}</td>
+          <td style="font-weight:bold;width:25%;">Área / Proyecto</td><td style="width:25%;">${escapeHtml(area)}</td></tr>
+      <tr><td style="font-weight:bold;">Inspector responsable</td><td>${escapeHtml(inspector)}</td>
+          <td style="font-weight:bold;">Cargo</td><td>${escapeHtml(cargo)}</td></tr>
+      <tr><td style="font-weight:bold;">Fecha de inspección</td><td>${escapeHtml(fecha)}</td>
+          <td style="font-weight:bold;">N° de trabajadores</td><td>${escapeHtml(trabajadores)}</td></tr>
+    </table>
+
+    <h2>Resumen de resultados</h2>
+    <table class="resumen" style="width:100%;border-collapse:collapse;margin-bottom:16pt;">
+      <tr>
+        <td style="background:#e6f4ee;font-weight:bold;">Cumple</td>
+        <td style="background:#fbeaea;font-weight:bold;">No cumple</td>
+        <td style="background:#eef1f2;font-weight:bold;">No aplica</td>
+        <td style="background:#eef1f2;font-weight:bold;">Pendiente</td>
+        <td style="background:#0f3d2e;color:#ffffff;font-weight:bold;">% Cumplimiento</td>
+      </tr>
+      <tr>
+        <td>${cCumple}</td><td>${cNo}</td><td>${cNA}</td><td>${cPend}</td><td style="font-weight:bold;">${pctCumple}%</td>
+      </tr>
+    </table>
+
+    <h2>Detalle de estándares evaluados</h2>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20pt;">
+      <tr style="background:#0f3d2e;color:#ffffff;">
+        <td style="border:1px solid #c9d1d5;padding:8px;font-weight:bold;">Estándar de seguridad</td>
+        <td style="border:1px solid #c9d1d5;padding:8px;font-weight:bold;text-align:center;">Resultado</td>
+        <td style="border:1px solid #c9d1d5;padding:8px;font-weight:bold;">Observación</td>
+      </tr>
+      ${checklistHtml}
+    </table>
+
+    <h2>Observaciones y ocurrencias</h2>
+    <p style="font-size:10.5pt;border:1px solid #c9d1d5;padding:10px;border-radius:4px;background:#f3faf7;">${escapeHtml(observaciones).replace(/\n/g,'<br>')}</p>
+
+    ${fotosHtml}
+
+    <br><br>
+    <table style="width:100%;margin-top:30pt;">
+      <tr>
+        <td style="width:50%;text-align:center;border-top:1px solid #20262a;padding-top:6pt;">Firma del Inspector</td>
+        <td style="width:50%;text-align:center;border-top:1px solid #20262a;padding-top:6pt;">Firma del Responsable de Área</td>
+      </tr>
+    </table>
+  </body>
+  </html>`;
+
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fechaArchivo = fecha !== '—' ? fecha : new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `Informe_Inspeccion_Herramientas_${fechaArchivo}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
